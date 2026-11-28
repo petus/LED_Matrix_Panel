@@ -122,7 +122,7 @@ D and E are not used by the panel (wiring them does no harm).
 | 10 | B   | 18 | left  |
 | 11 | C   | 8  | left  |
 | 12 | D   | 41 | right |
-| 8  | E   | 21 | right |
+| 48 | E   | 21 | right |
 | 14 | LAT | 40 | right |
 | 15 | OE  | 39 | right |
 | 13 | CLK | 38 | right |
