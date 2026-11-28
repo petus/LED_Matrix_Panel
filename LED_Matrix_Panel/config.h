@@ -19,7 +19,7 @@
 //  Firmware identification
 // =============================================================================
 #define FW_NAME     "LED Matrix Panel"
-#define FW_VERSION  "0.1.1"
+#define FW_VERSION  "0.1.2"
 
 // =============================================================================
 //  Debug output (Serial Monitor)
@@ -112,16 +112,18 @@
 //        7   R2      [ 5][ 6]    G2       15
 //       16   B2      [ 7][ 8]    E        21
 //       17   A       [ 9][10]    B        18
-//        8   C       [11][12]    D        41
+//       48   C       [11][12]    D        41
 //       38   CLK     [13][14]    LAT      40
 //       39   OE      [15][16]    GND     GND
 //
 //  Pins chosen on the LaskaKit DEVKit avoid: strapping pins (0, 3, 45, 46),
 //  onboard RGB LED (45), USB (19, 20), UART0 (43, 44), uSup I2C (2, 42),
-//  uSup power enable (47), battery ADC (9), octal PSRAM (35, 36, 37).
+//  uSup power enable (47), battery ADC (9), octal PSRAM (35, 36, 37) and
+//  GPIO 8: DEVKit v1.3 has a user button on it with 100 nF to GND, which
+//  slows the edges so much that the rows of the panel do not switch.
 //
-//  Left header  : 4 5 6 7 15 16 17 18 8   -> colour data + address A/B/C
-//  Right header : 41 40 39 38 21          -> address D, E + control signals
+//  Left header  : 4 5 6 7 15 16 17 18     -> colour data + address A/B
+//  Right header : 48 41 40 39 38 21       -> address C, D, E + control signals
 
 // Colour data – upper half of the panel (rows 0–15)
 #define PIN_R1   4
@@ -141,7 +143,7 @@
 // (64x32 panels are 1/16 scan and need only A–D.)
 #define PIN_A    17
 #define PIN_B    18
-#define PIN_C    8
+#define PIN_C    48
 #define PIN_D    41
 // Address line E – required for 1/24 and 1/32 scan panels (96x48, 64x64).
 // Set to -1 for 1/16 scan panels (64x32).
