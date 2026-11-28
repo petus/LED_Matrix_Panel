@@ -122,7 +122,7 @@ Piny D a E panel nepoužívá (jejich zapojení ničemu nevadí).
 | 10 | B   | 18 | levá  |
 | 11 | C   | 8  | levá  |
 | 12 | D   | 41 | pravá |
-| 8  | E   | 21 | pravá |
+| 48 | E   | 21 | pravá |
 | 14 | LAT | 40 | pravá |
 | 15 | OE  | 39 | pravá |
 | 13 | CLK | 38 | pravá |
