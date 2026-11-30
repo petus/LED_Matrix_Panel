@@ -51,8 +51,8 @@ e.g. in Chrome, Edge or Firefox 151+ with [esp32flasher.chiptron.cz](https://esp
 
 | File | Use |
 |------|-----|
-| `LED_Matrix_Panel_EN.merged.bin` | first installation, panel and web in **English** |
-| `LED_Matrix_Panel_CZ.merged.bin` | first installation, panel and web in **Czech** |
+| `LED_Matrix_Panel_EN_v0.1.3.merged.bin` | first installation, panel and web in **English** |
+| `LED_Matrix_Panel_CZ_v0.1.3.merged.bin` | first installation, panel and web in **Czech** |
 | `LED_Matrix_Panel.bin` | later updates over WiFi (*Systém → Aktualizace firmwaru*), keeps all settings |
 
 The language of the file only sets the default. A board that already has settings stored
@@ -120,15 +120,18 @@ D and E are not used by the panel (wiring them does no harm).
 | 7  | B2  | 16 | left  |
 | 9  | A   | 17 | left  |
 | 10 | B   | 18 | left  |
-| 11 | C   | 8  | left  |
+| 11 | C   | 48 | right |
 | 12 | D   | 41 | right |
-| 48 | E   | 21 | right |
-| 14 | LAT | 40 | right |
+| 8  | E   | 21 | right |
+| 14 | LAT | 1  | right |
 | 15 | OE  | 39 | right |
 | 13 | CLK | 38 | right |
 | 4, 16 | GND | GND | both |
 
 **Always connect GND of the ESP32 to GND of the panel power supply.**
+
+**Wiring changes:** since version 0.1.2 C is on GPIO 48 (was 8), since version 0.1.3 LAT is on GPIO 1 (was 40).
+Rewire these when updating from an older version.
 Pins can be changed in `config.h`.
 
 **Keep the wires between the ESP32 and the panel short.** The panel is driven by fast signals on 14 wires.
@@ -138,28 +141,42 @@ The firmware therefore drives the panel at 8 MHz and with reduced pin drive stre
 (`PANEL_I2S_MHZ` and `PANEL_DRIVE_STRENGTH` in `config.h`). If problems persist, shorten the wires,
 route them away from the ESP32 antenna and use a flat ribbon cable with GND.
 
-Avoided on purpose: 0, 3, 45, 46 (strapping), 45 (RGB LED), 19/20 (USB),
+Avoided on purpose: 8 (DEVKit v1.3 has a button on it with a 100 nF capacitor that stops the panel rows from switching), 0, 3, 45, 46 (strapping), 45 (RGB LED), 19/20 (USB),
 43/44 (UART), 2/42 (µŠup I²C), 47 (µŠup power), 9 (battery ADC), 35–37 (octal PSRAM).
 
 ## Software
 
-1. Arduino IDE 2.x + **esp32 by Espressif Systems** board package (3.x)
-2. Library Manager:
-   - **ESP32 HUB75 LED MATRIX PANEL DMA Display** (by mrcodetastic, **v3.1.0 or newer** – SM5368 support),
-     Adafruit GFX is installed as a dependency
-   - **ArduinoJson** (by Benoit Blanchon, v7) – aircraft data, web API
-3. Board **ESP32S3 Dev Module**, *Tools*:
-   - **PSRAM** – match the module: *OPI* (…R8), *QSPI* (…R2), *Disabled* when there is none
-   - **Flash Size: 16MB (128Mb)**
-   - **Partition Scheme: 16M Flash (3MB APP/9.9MB FATFS)** – two app slots, so the web update works
-   PNGdec (radar images) is **not** needed from the Library Manager: version 1.1.7 is bundled in
-   `src/PNGdec` with a larger line buffer (5508 B) – the ČHMÚ images are 680 px wide, the masked ones
-   RGBA, and the library default fits neither. An installed PNGdec library is not used.
-4. No `build_opt.h` – the libraries run with their default settings. If an older version
-   of this project left a `build_opt.h` in the sketch folder, delete it **and** the build cache
-   (folder `arduino/sketches` in the system temp folder, Windows `%LOCALAPPDATA%\Temp`).
-5. Upload through the USB-C connector labelled **UART**
-   (for the Serial Monitor on that port keep *USB CDC On Boot: Disabled*)
+The ready-made BINs are built with these versions. The project is tested with them; newer
+versions should work too, but they are not tested.
+
+| Component | Version | Note |
+|-----------|---------|------|
+| Board package **esp32 by Espressif Systems** | **3.3.10** | also provides WiFi, WebServer, HTTPClient, NetworkClientSecure, ESPmDNS, DNSServer, Preferences, Update |
+| **ESP32 HUB75 LED MATRIX PANEL DMA Display** (mrcodetastic) | **3.1.0** | first version with SM5368 support |
+| **Adafruit GFX Library** | **1.13.0** | installed as a dependency of HUB75 |
+| **Adafruit BusIO** | **1.17.4** | dependency of Adafruit GFX |
+| **ArduinoJson** (Benoit Blanchon) | **7.4.2** | aircraft data, web API |
+| **PNGdec** (Larry Bank) | **1.1.7** | **bundled** in `src/PNGdec` – do not install it from the Library Manager |
+| QRCode (ricmoo) | – | bundled (`qrcode.c`, `qrcode.h`) |
+
+PNGdec is bundled with a larger line buffer (5508 B): the ČHMÚ images are 680 px wide, the masked
+ones RGBA, and the library default fits neither. An installed PNGdec library is not used.
+
+Board settings (*Tools*) used for the ready-made BINs:
+
+| Setting | Value |
+|---------|-------|
+| Board | **ESP32S3 Dev Module** |
+| PSRAM | **Disabled** (with an …R8 / …R2 module *OPI* / *QSPI* works too) |
+| Flash Size | **16MB (128Mb)** |
+| Partition Scheme | **16M Flash (3MB APP/9.9MB FATFS)** – two app slots, so the web update works |
+| USB CDC On Boot | **Disabled** (the Serial Monitor runs on the UART connector) |
+
+No `build_opt.h` – the libraries run with their default settings. If an older version
+of this project left a `build_opt.h` in the sketch folder, delete it **and** the build cache
+(folder `arduino/sketches` in the system temp folder, Windows `%LOCALAPPDATA%\Temp`).
+
+Upload through the USB-C connector labelled **UART**.
 
 Later updates can go through the web page: *Sketch → Export Compiled Binary* in Arduino IDE,
 then *Systém → Aktualizace firmwaru*.

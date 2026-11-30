@@ -51,8 +51,8 @@ např. v Chromu, Edge nebo Firefoxu 151+ přes [esp32flasher.chiptron.cz](https:
 
 | Soubor | Použití |
 |--------|---------|
-| `LED_Matrix_Panel_CZ.merged.bin` | první instalace, panel i web **česky** |
-| `LED_Matrix_Panel_EN.merged.bin` | první instalace, panel i web **anglicky** |
+| `LED_Matrix_Panel_CZ_v0.1.3.merged.bin` | první instalace, panel i web **česky** |
+| `LED_Matrix_Panel_EN_v0.1.3.merged.bin` | první instalace, panel i web **anglicky** |
 | `LED_Matrix_Panel.bin` | další aktualizace přes WiFi (*Systém → Aktualizace firmwaru*), nastavení zůstane |
 
 Jazyk souboru určuje jen výchozí nastavení. Deska, která už má nastavení uložené, si svůj
@@ -120,15 +120,18 @@ Piny D a E panel nepoužívá (jejich zapojení ničemu nevadí).
 | 7  | B2  | 16 | levá  |
 | 9  | A   | 17 | levá  |
 | 10 | B   | 18 | levá  |
-| 11 | C   | 8  | levá  |
+| 11 | C   | 48 | pravá |
 | 12 | D   | 41 | pravá |
-| 48 | E   | 21 | pravá |
-| 14 | LAT | 40 | pravá |
+| 8  | E   | 21 | pravá |
+| 14 | LAT | 1  | pravá |
 | 15 | OE  | 39 | pravá |
 | 13 | CLK | 38 | pravá |
 | 4, 16 | GND | GND | obě |
 
 **GND ESP32 vždy propojte s GND zdroje panelu.**
+
+**Změny zapojení:** od verze 0.1.2 je C na GPIO 48 (dříve 8), od verze 0.1.3 je LAT na GPIO 1 (dříve 40).
+Při aktualizaci ze starší verze vodiče přepojte.
 Piny jde změnit v `config.h`.
 
 **Vodiče mezi ESP32 a panelem držte co nejkratší.** Panel se budí rychlými signály po 14 vodičích.
@@ -138,28 +141,42 @@ Firmware proto budí panel na 8 MHz a se sníženou silou budičů pinů
 (`PANEL_I2S_MHZ` a `PANEL_DRIVE_STRENGTH` v `config.h`). Pokud potíže přetrvávají, vodiče zkraťte,
 veďte je dál od antény ESP32 a použijte plochý kabel se zemí.
 
-Záměrně vynechané: 0, 3, 45, 46 (strapping), 45 (RGB LED), 19/20 (USB),
+Záměrně vynechané: 8 (na DEVKitu v1.3 je na něm tlačítko s kondenzátorem 100 nF, se kterým se nepřepínají řádky panelu), 0, 3, 45, 46 (strapping), 45 (RGB LED), 19/20 (USB),
 43/44 (UART), 2/42 (µŠup I²C), 47 (napájení µŠup), 9 (ADC baterie), 35 až 37 (octal PSRAM).
 
 ## Software
 
-1. Arduino IDE 2.x + balíček desek **esp32 by Espressif Systems** (3.x)
-2. Library Manager:
-   - **ESP32 HUB75 LED MATRIX PANEL DMA Display** (od mrcodetastic, **v3.1.0 nebo novější**, podpora SM5368),
-     Adafruit GFX se nainstaluje jako závislost
-   - **ArduinoJson** (od Benoit Blanchon, v7): data o letadlech, webové API
-3. Deska **ESP32S3 Dev Module**, *Tools*:
-   - **PSRAM** podle modulu: *OPI* (…R8), *QSPI* (…R2), *Disabled*, když žádnou nemá
-   - **Flash Size: 16MB (128Mb)**
-   - **Partition Scheme: 16M Flash (3MB APP/9.9MB FATFS)**: dva sloty pro aplikaci, aby fungovala aktualizace přes web
-   PNGdec (radarové snímky) z Library Manageru **není** potřeba: verze 1.1.7 je přibalená ve složce
-   `src/PNGdec` s větší vyrovnávací pamětí řádku (5508 B). Snímky ČHMÚ mají šířku 680 px, masked
-   jsou RGBA a do výchozí velikosti se nevejde ani jedno. Nainstalovaná knihovna PNGdec se nepoužije.
-4. Žádný `build_opt.h`, knihovny běží s výchozím nastavením. Pokud ve složce sketche
-   zůstal `build_opt.h` ze starší verze projektu, smažte ho **i** cache překladu
-   (složka `arduino/sketches` v systémové složce temp, ve Windows `%LOCALAPPDATA%\Temp`).
-5. Nahrávejte přes USB-C konektor označený **UART**
-   (kvůli Serial Monitoru na tomto portu nechte *USB CDC On Boot: Disabled*)
+Hotové BINy jsou přeložené s těmito verzemi. S nimi je projekt ověřený, novější verze by měly
+fungovat také, ale vyzkoušené nejsou.
+
+| Součást | Verze | Poznámka |
+|---------|-------|----------|
+| Balíček desek **esp32 by Espressif Systems** | **3.3.10** | obsahuje i WiFi, WebServer, HTTPClient, NetworkClientSecure, ESPmDNS, DNSServer, Preferences, Update |
+| **ESP32 HUB75 LED MATRIX PANEL DMA Display** (mrcodetastic) | **3.1.0** | nejnižší verze s podporou SM5368 |
+| **Adafruit GFX Library** | **1.13.0** | nainstaluje se jako závislost HUB75 |
+| **Adafruit BusIO** | **1.17.4** | závislost Adafruit GFX |
+| **ArduinoJson** (Benoit Blanchon) | **7.4.2** | data o letadlech, webové API |
+| **PNGdec** (Larry Bank) | **1.1.7** | **přibalený** ve `src/PNGdec`, z Library Manageru ho neinstalujte |
+| QRCode (ricmoo) | – | přibalený (`qrcode.c`, `qrcode.h`) |
+
+PNGdec je přibalený s větší vyrovnávací pamětí řádku (5508 B): snímky ČHMÚ mají šířku 680 px,
+masked jsou RGBA a do výchozí velikosti se nevejde ani jedno. Nainstalovaná knihovna PNGdec se nepoužije.
+
+Nastavení desky (*Tools*), se kterým jsou přeložené hotové BINy:
+
+| Položka | Hodnota |
+|---------|---------|
+| Board | **ESP32S3 Dev Module** |
+| PSRAM | **Disabled** (s modulem …R8 / …R2 lze *OPI* / *QSPI*) |
+| Flash Size | **16MB (128Mb)** |
+| Partition Scheme | **16M Flash (3MB APP/9.9MB FATFS)**: dva sloty pro aplikaci, aby fungovala aktualizace přes web |
+| USB CDC On Boot | **Disabled** (Serial Monitor běží na konektoru UART) |
+
+Žádný `build_opt.h`, knihovny běží s výchozím nastavením. Pokud ve složce sketche
+zůstal `build_opt.h` ze starší verze projektu, smažte ho **i** cache překladu
+(složka `arduino/sketches` v systémové složce temp, ve Windows `%LOCALAPPDATA%\Temp`).
+
+Nahrávejte přes USB-C konektor označený **UART**.
 
 Další aktualizace mohou jít přes webovou stránku: v Arduino IDE *Sketch → Export Compiled Binary*,
 pak *Systém → Aktualizace firmwaru*.
