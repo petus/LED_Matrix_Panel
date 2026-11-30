@@ -101,7 +101,7 @@ JSON API (používá ho stránka, hodí se pro skripty):
 
 | Díl | Poznámka |
 |-----|----------|
-| LaskaKit ESP32-S3-DEVKit | s PSRAM i bez ní |
+| LaskaKit ESP32-S3-DEVKit | bez PSRAM |
 | Waveshare RGB-Matrix-P2.5-96x48-F | HUB75, skenování 1/24, V2 = řádkový budič SM5368 |
 | Zdroj 5 V, 4 A nebo víc | panel se **ne**napájí z ESP32 |
 
@@ -167,7 +167,7 @@ Nastavení desky (*Tools*), se kterým jsou přeložené hotové BINy:
 | Položka | Hodnota |
 |---------|---------|
 | Board | **ESP32S3 Dev Module** |
-| PSRAM | **Disabled** (s modulem …R8 / …R2 lze *OPI* / *QSPI*) |
+| PSRAM | **Disabled** |
 | Flash Size | **16MB (128Mb)** |
 | Partition Scheme | **16M Flash (3MB APP/9.9MB FATFS)**: dva sloty pro aplikaci, aby fungovala aktualizace přes web |
 | USB CDC On Boot | **Disabled** (Serial Monitor běží na konektoru UART) |
@@ -252,7 +252,7 @@ Konzole (115200 Bd): `m` režim obrazovky AUTO/CLOCK/PLANE/RADAR, `r` stáhnout 
 | Úvodní pruhy R, G, B mají jiné barvy | `PANEL_SWAP_RB` v `config.h` prohodí červenou a modrou (Waveshare 96x48-F V2 = `1`) |
 | Špatné barvy (bílé ručičky vypadají modře, chybí tmavé barvy) | zapomenutý `build_opt.h` ze starší verze, smažte ho i cache překladu, viz *Software* krok 4 |
 | Svítí celé řádky / pruhy | `PANEL_LINE_DECODER` (96x48-F V2 = `SM5368`, V1 = `TYPE138`) |
-| V logu při startu „PSRAM chip is not connected“ | nastavte *Tools → PSRAM* podle modulu (nebo Disabled) |
+| V logu při startu „PSRAM chip is not connected“ | nastavte *Tools → PSRAM: Disabled* |
 | Sousední LED pobliká / svítí | zkontrolujte GND panelu, krátký plochý kabel a zdroj 5 V; dlouhé vodiče to zhoršují (viz *Zapojení*) |
 | Pomalá webová stránka, timeouty, telefon padá z nastavovací sítě | rušení z vodičů panelu: zkraťte je, veďte je dál od antény; `PANEL_DRIVE_STRENGTH` / `PANEL_I2S_MHZ` v `config.h` (klávesa `d` v konzoli zkouší sílu budičů za běhu) |
 | `HTTP -1 connection refused` u každého dotazu | obvykle málo RAM pro TLS; řádek v logu ukazuje největší volný blok (TLS potřebuje dva bloky po ~17 kB); méně snímků radaru |

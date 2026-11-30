@@ -101,7 +101,7 @@ JSON API (used by the page, handy for scripts):
 
 | Part | Note |
 |------|------|
-| LaskaKit ESP32-S3-DEVKit | with or without PSRAM |
+| LaskaKit ESP32-S3-DEVKit | no PSRAM |
 | Waveshare RGB-Matrix-P2.5-96x48-F | HUB75, 1/24 scan, V2 = SM5368 row driver |
 | 5 V power supply, 4 A or more | the panel is **not** powered from the ESP32 |
 
@@ -167,7 +167,7 @@ Board settings (*Tools*) used for the ready-made BINs:
 | Setting | Value |
 |---------|-------|
 | Board | **ESP32S3 Dev Module** |
-| PSRAM | **Disabled** (with an …R8 / …R2 module *OPI* / *QSPI* works too) |
+| PSRAM | **Disabled** |
 | Flash Size | **16MB (128Mb)** |
 | Partition Scheme | **16M Flash (3MB APP/9.9MB FATFS)** – two app slots, so the web update works |
 | USB CDC On Boot | **Disabled** (the Serial Monitor runs on the UART connector) |
@@ -252,7 +252,7 @@ Console (115200 baud): `m` screen mode AUTO/CLOCK/PLANE/RADAR, `r` download rada
 | The start-up bars R, G, B show other colours | `PANEL_SWAP_RB` in `config.h` swaps red and blue (Waveshare 96x48-F V2 = `1`) |
 | Wrong colours (white clock hands look blue, dark colours missing) | a stale `build_opt.h` from an older version – delete it and the build cache, see *Software* step 4 |
 | Whole rows lit / stripes | `PANEL_LINE_DECODER` (96x48-F V2 = `SM5368`, V1 = `TYPE138`) |
-| Boot log "PSRAM chip is not connected" | set *Tools → PSRAM* to match the module (or Disabled) |
+| Boot log "PSRAM chip is not connected" | set *Tools → PSRAM: Disabled* |
 | Neighbouring LEDs glow / flicker | check the panel GND, a short ribbon cable and the 5 V supply; long wires make it worse (see *Wiring*) |
 | Slow web page, timeouts, phone drops off the set-up network | interference from the panel wires: shorten them, keep them away from the antenna; `PANEL_DRIVE_STRENGTH` / `PANEL_I2S_MHZ` in `config.h` (console key `d` tries the drive strength live) |
 | `HTTP -1 connection refused` for every request | usually too little RAM for TLS – the log line shows the largest free block (TLS needs two ~17 kB blocks); fewer radar frames |
